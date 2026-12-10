@@ -1,0 +1,17 @@
+# build intermediates
+*.obj
+*.pdb
+*.ilk
+*.res
+
+# personal / secrets (never commit identities)
+backup.json
+backup_old_machine.json
+*.dat
+
+# scratch / test
+test_*.cpp
+test_*.exe
+
+*.tmpdir/
+*.tmp
