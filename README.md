@@ -32,6 +32,39 @@ full EAC teardown (`resources/ROB_RUN_MASTER_PLAN.md`).
 - **@xSquad** — the ROB RUN ban explanation.
 - **@JellyCruser** — project partner on the original release.
 
+## What EAC reads — the 15 attack surfaces
+
+Every identifier the EAC stack (`blob1.sys` / `blob2.exe` / `blob3.dll`) reads, and whether usermode can touch it:
+
+| # | Surface | How EAC reads it | Usermode? |
+|---|---|---|---|
+| 1 | Raw SMBIOS (board/system/chassis/RAM serials, UUID) | `ZwQuerySystemInformation(SystemFirmwareTableInformation)` + the RSMB table | ❌ kernel |
+| 2 | Disk / NVMe serial | `IOCTL_STORAGE_QUERY_PROPERTY` — 4 paths: property, SMART, ATA pass-through, SCSI miniport | filter |
+| 3 | PCIe vendor/device IDs (GPU/NIC/NVMe/DMA) | raw PCIe ECAM walk, ACPI `MCFG` | ❌ |
+| 4 | NIC permanent MAC | `OID_802_3_PERMANENT_ADDRESS` (miniport) | kernel (NDIS) |
+| 5 | CPU identity + MSRs | 20 CPUID + 6 RDMSR + a Ring-0 bytecode interpreter | ❌ |
+| 6 | TPM 2.0 EK certificate | `Tbsi_GetDeviceInfo` → `TpmRetrieveEkCertificate` | ❌ |
+| 7 | EAC's own TPM attestation key | `AttestationKey` + `PlatformQuoteKeys\EacQuoteKey` (handle `0x810EAC00`) | ✅ evict via TBS |
+| 8 | Boot GUID | `SystemBootEnvironmentInformation` | kernel / BCD |
+| 9 | Measured Boot log + UEFI device paths | TCG log (Spec ID Event03), Type 1/3/4 device paths | ❌ |
+| 10 | Registry fingerprint | WAT `MachineId`, `SusClientId`, `SQMClient\MachineId`, `ComputerHardwareId`, `InstallDate`, `ProductId`, `HARDWARE\DEVICEMAP\Scsi`, `HARDWARE\DESCRIPTION\System\BIOS`, NVIDIA `ClientUUID` | ✅ |
+| 11 | mssmbios mirror | `HKLM\...\Services\mssmbios\Data\SMBiosData` | ✅ |
+| 12 | Kernel pool tags | 45-tag ASCII table matched against `SystemBigPoolInformation` | ❌ kernel |
+| 13 | Kernel hooks / patches | 3.3 KB x86-64 length disassembler (inline detours) | — |
+| 14 | OS / install state | `CurrentVersion\UBR`, `ProductsInstalled`, test signing, DSE, Driver Verifier, kernel debug, DTrace | ✅ |
+| 15 | Trace class | Prefetch, AmCache/ShimCache, BAM, USN journal ID, file times, shadow copies, setupapi logs, event logs, `MachineGuid.txt` | ✅ |
+
+**The two silicon walls (unspoofable in software):** #6 the TPM EK certificate and #9 the Measured Boot log — both burned into the firmware/CPU at manufacture. No spoofer changes them, which is why TPM-gated "veteran" servers are low-confidence.
+
+**Detection vectors EAC uses against spoofers:**
+
+- **split-brain** — the same fact read through multiple sources that disagree (raw SMBIOS vs `mssmbios` vs WMI vs registry; disk serial across 4 paths)
+- **kernel forensics** — pool tags, stack walking (unbacked RIP), memory forensics (`MEM_PRIVATE`, no `MemoryMappedFilenameInformation`), PE forensics, double-read consistency
+- **TPM** — EK certificate, attestation, quote
+- **measured boot** — TCG log, PCRs
+- **host checks** — VMs, kernel debug, disabled DSE, Driver Verifier, DTrace, missing Secure Boot/IOMMU
+- **behavioral** — telemetry that lands days after the session
+
 ## Usage
 
 Run in an elevated command prompt, with **Core Isolation (Memory Integrity)** and
