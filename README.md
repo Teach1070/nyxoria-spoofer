@@ -65,6 +65,19 @@ Every identifier the EAC stack (`blob1.sys` / `blob2.exe` / `blob3.dll`) reads, 
 - **host checks** — VMs, kernel debug, disabled DSE, Driver Verifier, DTrace, missing Secure Boot/IOMMU
 - **behavioral** — telemetry that lands days after the session
 
+## Roadmap
+
+Planned additions, in rough priority order:
+
+- **Full build on VS 2026** — the repo currently targets VS 2022; port `build.bat` to the v180 toolset.
+- **Touch TPM runtime test** — enable the TPM in the BIOS and verify the registry sync (`WindowsAIKPub`, `SRKPub`, `OwnerAuth*`, `TpmUniqueId`).
+- **Veteran (TPM-gated) servers** — test the restricted tier; expected low confidence because the EK certificate is silicon-rooted.
+- **Pool tag hygiene** — replace the non-Windows `'FgtS'` tag with a Windows-plausible one.
+- **Randomized device/service names** — randomize `StorFilterCtl` / the kernel service on each load.
+- **Staged drift** — a persistent profile + change journal so the machine holds one identity and rotates at most 1–2 components per session.
+- **Boot GUID** — regenerate the BCD boot entry (low priority, high coherence risk).
+- **GPU coherence audit** — confirm the PCIe-reported GPU model matches the spoofed SMBIOS / EDID / registry.
+
 ## Usage
 
 Run in an elevated command prompt, with **Core Isolation (Memory Integrity)** and
