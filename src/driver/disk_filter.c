@@ -5,7 +5,7 @@
 #include <ntddscsi.h>
 #include "../../vendor/fav/include/spoofer.h"
 
-#define POOL_TAG 'NtF0'   /* matches a real ntfs.sys tag; a custom tag is visible in SystemBigPoolInformation */
+#define POOL_TAG 'ksiD'   /* displays "Disk" (disk.sys tag) in little-endian; a custom tag is visible in SystemBigPoolInformation */
 #define IOCTL_ATA_PASS_THROUGH_CODE        CTL_CODE(IOCTL_SCSI_BASE, 0x040b, METHOD_BUFFERED, FILE_READ_ACCESS | FILE_WRITE_ACCESS)
 #define IOCTL_ATA_PASS_THROUGH_DIRECT_CODE CTL_CODE(IOCTL_SCSI_BASE, 0x040c, METHOD_BUFFERED, FILE_READ_ACCESS | FILE_WRITE_ACCESS)
 #define IOCTL_SCSI_PASS_THROUGH_CODE       CTL_CODE(IOCTL_SCSI_BASE, 0x0401, METHOD_BUFFERED, FILE_READ_ACCESS | FILE_WRITE_ACCESS)

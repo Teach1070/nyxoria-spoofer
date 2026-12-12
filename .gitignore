@@ -15,3 +15,7 @@ test_*.exe
 
 *.tmpdir/
 *.tmp
+
+# link artifacts
+*.exp
+*.lib

@@ -21,13 +21,10 @@ namespace
 {
     ULONG RandomPoolTag()
     {
-        static constexpr char kTagChars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        uint8_t rnd[4]{};
-        BCryptGenRandom(nullptr, rnd, sizeof(rnd), BCRYPT_USE_SYSTEM_PREFERRED_RNG);
-        ULONG tag = 0;
-        for (int i = 0; i < 4; ++i)
-            tag |= (static_cast<ULONG>(kTagChars[rnd[i] % (sizeof(kTagChars) - 1)]) << (i * 8));
-        return tag;
+        // A stable, legitimate storage-stack tag (displays "Disk") instead of a
+        // random one: a random tag is trivially flagged by EAC's tag whitelist,
+        // and this matches the driver's POOL_TAG.
+        return 'ksiD';
     }
 
     uint8_t CryptoRandByte()
