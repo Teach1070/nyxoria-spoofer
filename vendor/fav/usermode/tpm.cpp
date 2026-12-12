@@ -201,7 +201,7 @@ void SyncTpmRegistry(const std::wstring &seed, bool &ok)
     ok &= SetText(kEndor, L"OwnerAuthEndorsement", OwnerAuthFromSeed(seed, 0x4F414531ULL));
     ok &= SetText(kEndor, L"OwnerAuthFull", OwnerAuthFromSeed(seed, 0x4F414631ULL));
 
-    BYTE devId[8];
+    BYTE devId[16];
     for (int i = 0; i < 2; ++i) {
         const uint64_t v = IdentityMix(seed, 0x54505549ULL + static_cast<uint64_t>(i));
         memcpy(devId + i * 8, &v, 8);

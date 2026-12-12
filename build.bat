@@ -8,12 +8,22 @@ cd /d "%~dp0"
 :: so paths are resolved directly and used for both user and kernel builds).
 :: ---------------------------------------------------------------------------
 set "PFX86=%ProgramFiles(x86)%"
-set "MSVC_ROOT=%PFX86%\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC"
+set "PF=%ProgramFiles%"
 set "MSVC_DIR="
-for /f "delims=" %%V in ('dir /b /ad /o-n "%MSVC_ROOT%" 2^>nul') do (
-    if not defined MSVC_DIR if exist "%MSVC_ROOT%\%%V\bin\Hostx64\x64\cl.exe" set "MSVC_DIR=%MSVC_ROOT%\%%V"
+for %%R in (
+    "%PF%\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC"
+    "%PF%\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC"
+    "%PF%\Microsoft Visual Studio\18\Community\VC\Tools\MSVC"
+    "%PF%\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC"
+    "%PFX86%\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC"
+    "%PFX86%\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC"
+) do (
+    if not defined MSVC_DIR (
+        for /f "delims=" %%V in ('dir /b /ad /o-n "%%~R" 2^>nul') do (
+            if not defined MSVC_DIR if exist "%%~R\%%V\bin\Hostx64\x64\cl.exe" set "MSVC_DIR=%%~R\%%V"
+        )
+    )
 )
-if not defined MSVC_DIR set "MSVC_DIR=%ProgramFiles%\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC"
 
 set "WINSDK_DIR=%PFX86%\Windows Kits\10"
 set "WINSDK_VER="
